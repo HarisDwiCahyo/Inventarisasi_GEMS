@@ -1535,7 +1535,7 @@
         .then(function (gj) {
           S.lapisJalan = L.geoJSON(gj, {
             pane: 'citra',
-            style: { color: '#e8e8e8', weight: 1, opacity: 0.8 }
+            style: { color: '#ffd400', weight: 1, opacity: 0.95 }
           });
           if (cb.checked) S.lapisJalan.addTo(S.peta);
           cb.disabled = false;
