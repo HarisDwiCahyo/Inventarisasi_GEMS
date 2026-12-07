@@ -1,0 +1,8 @@
+# JANGAN pernah commit kunci robot GEE
+key.json
+*.json.key
+service-account*.json
+
+# Sampah Python
+__pycache__/
+*.pyc
