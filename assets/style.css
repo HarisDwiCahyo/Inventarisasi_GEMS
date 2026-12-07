@@ -363,6 +363,13 @@ legend,
 
 .hanya-mobil { display: none; }
 
+/* nama kawasan & merek tidak boleh mendorong tombol kanan keluar layar */
+.merek-teks strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-kawasan b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* tombol lipat kotak lapisan: hanya muncul di layar sentuh (lihat @media) */
+.lapis-kepala { display: none; }
+
 /* ======================================================= panel ===== */
 
 #panel {
@@ -654,7 +661,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-35); }
 }
 
 .kotak-lapis .panel-judul { margin-bottom: var(--s2); }
-.kotak-lapis > .panel-judul:not(:first-child) { margin-top: var(--s4); }
+.kotak-lapis .panel-judul ~ .panel-judul { margin-top: var(--s4); }
 
 .lapis-baris {
   display: flex;
@@ -1087,6 +1094,63 @@ legend {
   .rubrik.dua { grid-template-columns: 1fr; }
   .centang-grid { grid-template-columns: 1fr; }
   #toast-wadah { bottom: 84px; }
+
+  /* --- isi penuh layar HP tanpa ada yang terpotong bilah browser --- */
+  html, body { height: 100dvh; }
+  #app { height: 100dvh; }
+  #pemilih { place-items: start center; }
+
+  /* kolom isian & tombol lebih besar supaya mudah disentuh */
+  :root { --ctl: 40px; }
+
+  /* topbar: nama boleh elipsis, tombol kanan (tema/pengaturan/daftar)
+     tidak pernah terdorong keluar layar */
+  .topbar { gap: var(--s2); padding: 0 var(--s3); }
+  .merek { flex: 0 1 auto; }
+  .bar-kawasan { flex: 1 1 auto; min-width: 0; }
+  .bar-sisa { flex: none; margin-left: var(--s2); }
+
+  /* kotak lapisan bisa dilipat; kalau terbuka tak melebihi tinggi layar */
+  .lapis-kepala {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: var(--t-kecil);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .lapis-kepala > svg { width: 15px; height: 15px; color: var(--primary); flex: none; }
+  .lapis-kepala span:not(.tanda) { flex: 1; text-align: left; }
+  .lapis-kepala .tanda { flex: none; color: var(--ink-50); transition: transform .15s ease; }
+  .lapis-kepala .tanda svg { width: 14px; height: 14px; display: block; }
+
+  .kotak-lapis {
+    width: min(68vw, 232px);
+    max-height: calc(100dvh - var(--bar-h) - var(--s6));
+    overflow-y: auto;
+  }
+  .kotak-lapis.ciut { width: auto; padding-bottom: var(--s3); }
+  .kotak-lapis.ciut > :not(.lapis-kepala) { display: none; }
+  .kotak-lapis.ciut .lapis-kepala .tanda { transform: rotate(-90deg); }
+
+  /* bar aksi bawah tak tertutup bilah navigasi/alamat HP */
+  .drawer-kaki { padding-bottom: calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
+  .panel-kaki  { padding-bottom: calc(var(--s3) + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ============================================= HP sangat sempit ===== */
+
+@media (max-width: 480px) {
+  #pemilih { padding: var(--s4) var(--s3); }
+  /* cukup logo GEMS + nama kawasan; teks merek disembunyikan agar lega */
+  .merek-teks { display: none; }
+  .kartu-kawasan-grid { grid-template-columns: 1fr; }
+  .ukur-kotak { gap: var(--s3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

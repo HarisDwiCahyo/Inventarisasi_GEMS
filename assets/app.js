@@ -1603,6 +1603,15 @@
 
     $('#tombolKawasan').addEventListener('click', kembaliKePemilih);
     $('#tombolPanel').addEventListener('click', function () { $('#panel').classList.toggle('buka'); });
+
+    // Kotak lapisan bisa dilipat agar peta tidak tertutup di layar HP.
+    var tombolLapis = $('#tombolLapis');
+    if (tombolLapis) {
+      tombolLapis.addEventListener('click', function () {
+        var ciut = $('.kotak-lapis').classList.toggle('ciut');
+        tombolLapis.setAttribute('aria-expanded', String(!ciut));
+      });
+    }
     $('#tombolPengaturan').addEventListener('click', bukaPengaturan);
     $('#bukaPengaturanAwal').addEventListener('click', bukaPengaturan);
     $('#simpanPengaturan').addEventListener('click', simpanPengaturan);
@@ -1657,6 +1666,14 @@
     muatSetelan();
     isiPilihanJenis();
     pasangPeristiwa();
+
+    // Di layar HP, kotak lapisan mulai dalam keadaan terlipat supaya peta lega.
+    if (window.innerWidth <= 960) {
+      var kl = $('.kotak-lapis');
+      var tl = $('#tombolLapis');
+      if (kl) kl.classList.add('ciut');
+      if (tl) tl.setAttribute('aria-expanded', 'false');
+    }
 
     // Citra Sentinel-2 di-"get" dari app Sentinel yang sudah live (satu robot
     // untuk semua app). URL di config.js (URL_SENTINEL). GitHub Pages mengirim
