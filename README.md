@@ -40,6 +40,11 @@ assets/style.css        tampilan
 data/kawasan.json       3 zona: pit (batas asli), konservasi, pelabuhan
 data/sarana.geojson     sarana tambang: sump, settling pond, disposal, dll
 data/jalan.geojson      jaringan jalan OSM (clip bbox 3 zona)
+data/bahaya/            6 lapisan bahaya iklim (indeks 0-1) dipotong ke AOI BIB
+                          bahaya_<jenis>.png  overlay berwarna (dipakai app)
+                          bahaya_<jenis>.tif  GeoTIFF EPSG:4326 nilai asli (QGIS)
+                          bahaya.json          manifest: label, warna, bounds
+tools/proses_bahaya.py  skrip clip+warnai dari mosaik nasional -> data/bahaya/
 apps-script/Code.gs      backend spreadsheet, siap tempel
 vendor/                 Leaflet 1.9.4 + SheetJS (lokal, tanpa CDN)
 ```
@@ -69,6 +74,35 @@ Urutan tumpukan: **basemap → citra Sentinel-2 → data vektor**.
 - **Batas pit / konsesi**, **Sarana tambang** (sump, settling pond, disposal,
   stockpile, embung, pompa — berwarna per jenis), **Jalan (OSM)** — masing-masing
   centang sendiri. Sarana & jalan dimuat saat dinyalakan agar app ringan.
+- **Bahaya iklim (indeks 0–1)** — 6 lapisan raster bahaya (banjir, banjir
+  bandang, cuaca ekstrem, kebakaran hutan/lahan, kekeringan, longsor),
+  masing-masing bisa di-on/off-kan + satu slider ketebalan. Warna makin pekat =
+  indeks makin tinggi (lihat skala di panel). Ditumpuk di pane `bahaya`
+  (z-index 390): di atas citra, di bawah data vektor & gambar kejadian.
+
+### Lapisan bahaya iklim — asal data & cara perbarui
+
+Sumbernya mosaik indeks bahaya **nasional** (ter-normalisasi 0–1, resolusi
+100 m, World Mercator; sebagian ~5 km). File aslinya ±3,8 GB/berkas (total
+~19 GB) — **tidak mungkin masuk GitHub**. `tools/proses_bahaya.py` memotongnya
+ke AOI BIB (gabungan 3 zona + buffer), reproyeksi ke EPSG:4326, mewarnai ramp
+0–1, lalu mengekspor pasangan kecil per bahaya ke `data/bahaya/`:
+
+- `bahaya_<jenis>.png` — overlay berwarna RGBA (ratusan KB) yang dipakai app.
+- `bahaya_<jenis>.tif` — GeoTIFF EPSG:4326 berisi **nilai indeks asli**
+  (bukan warna), untuk dibuka di QGIS/ArcGIS. Georeferensi penuh.
+- `bahaya.json` — manifest (label, colormap, `bounds [[S,W],[N,E]]`).
+
+> Catatan spasial: PNG overlay tetap akurat di peta karena Leaflet menaruhnya
+> pada `bounds` dari manifest (`L.imageOverlay`). Untuk analisis GIS, pakai
+> `.tif` yang menyimpan koordinat & nilai indeks asli.
+
+Memperbarui (butuh python + rasterio; set `SRC_DIR`/`OUT_DIR` di skrip):
+
+```bash
+python tools/proses_bahaya.py            # semua 7 bahaya
+python tools/proses_bahaya.py banjir     # satu bahaya saja
+```
 
 ## Menyambungkan ke Google Spreadsheet
 

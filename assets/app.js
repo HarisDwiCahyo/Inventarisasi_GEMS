@@ -93,8 +93,9 @@
     lapisJalan: null,     // lapisan jalan OSM (dimuat saat dinyalakan)
     lapisSarana: null,    // sarana tambang: sump, disposal, dll (data/sarana.geojson)
     lapisSentinel: null,  // overlay citra Sentinel-2 (di-get dari app Sentinel)
-    lapisBahaya: null,    // (tak dipakai lagi di GEMS)
-    bahaya: null,         // data/bahaya.json
+    bahaya: null,         // manifest data/bahaya.json (lapisan bahaya iklim)
+    lapisBahaya: {},      // key -> L.imageOverlay bahaya iklim (lazy)
+    opasitasBahaya: 0.75, // ketebalan overlay bahaya (0-1)
     dasar: {},
     dasarAktif: 'satelit',
     gambar: null,         // { mode, titik: [LatLng], pratinjau, simpul: [] }
@@ -587,8 +588,53 @@
     S.peta.fitBounds([[b[1], b[0]], [b[3], b[2]]], { padding: [28, 28] });
   }
 
-  /* Lapisan bahaya raster ITDC dihapus. GEMS memakai citra Sentinel-2 (disegarkan
-     robot GitHub Actions, map_id.json) sebagai basemap kedua; lihat buatPeta(). */
+  /* --------------------------------------------- lapisan bahaya iklim --
+     Raster indeks bahaya ter-normalisasi (0-1), dipotong ke AOI BIB dan
+     diekspor sebagai PNG berwarna + GeoTIFF (data/bahaya/). Ditampilkan
+     sebagai imageOverlay di pane 'bahaya' (z-index 390), masing-masing
+     bisa di-on/off-kan. Manifest: data/bahaya.json. */
+
+  // Konfigurasi lapisan bahaya ditanam langsung (tanpa fetch) supaya muncul
+  // walau app dibuka via file://. Semua overlay memakai bounds AOI yang sama
+  // (gabungan 3 zona + buffer). Nilai indeks asli ada di .tif (lihat bahaya.json).
+  // Baris centang-nya statis di index.html (data-bahaya="<key>").
+  var BAHAYA_BOUNDS = [[-3.87, 115.40], [-3.40, 115.69]];  // [[S,W],[N,E]]
+  var LAPISAN_BAHAYA = {
+    banjir:         { label: 'Banjir',                file: 'data/bahaya/bahaya_banjir.png' },
+    banjir_bandang: { label: 'Banjir bandang',        file: 'data/bahaya/bahaya_banjir_bandang.png' },
+    cuaca_ekstrim:  { label: 'Cuaca ekstrem',         file: 'data/bahaya/bahaya_cuaca_ekstrim.png' },
+    kebakaran:      { label: 'Kebakaran hutan/lahan', file: 'data/bahaya/bahaya_kebakaran.png' },
+    kekeringan:     { label: 'Kekeringan',            file: 'data/bahaya/bahaya_kekeringan.png' },
+    longsor:        { label: 'Longsor',               file: 'data/bahaya/bahaya_longsor.png' }
+  };
+
+  // Tampil/sembunyikan satu lapisan bahaya (lazy: imageOverlay dibuat sekali).
+  function pasangLapisBahaya(key, tampil) {
+    if (!S.peta) return;
+    var meta = LAPISAN_BAHAYA[key];
+    if (!meta) return;
+    var lay = S.lapisBahaya[key];
+    if (!lay) {
+      lay = L.imageOverlay(meta.file, BAHAYA_BOUNDS, {
+        pane: 'bahaya',
+        opacity: S.opasitasBahaya,
+        interactive: false,
+        alt: 'Indeks bahaya ' + meta.label
+      });
+      S.lapisBahaya[key] = lay;
+    }
+    if (tampil) lay.addTo(S.peta);
+    else if (S.peta.hasLayer(lay)) S.peta.removeLayer(lay);
+  }
+
+  function setOpasitasBahaya(nilai) {
+    S.opasitasBahaya = Math.max(0.2, Math.min(1, nilai));
+    Object.keys(S.lapisBahaya).forEach(function (k) {
+      if (S.lapisBahaya[k]) S.lapisBahaya[k].setOpacity(S.opasitasBahaya);
+    });
+    var sp = $('#opasitasBahayaNilai');
+    if (sp) sp.textContent = Math.round(S.opasitasBahaya * 100) + '%';
+  }
 
   /* ------------------------------------------------------- gambar fitur -- */
 
@@ -1553,6 +1599,17 @@
         return; // jangan di-uncheck; tunggu fetch selesai
       }
       pasangLapisSentinel(this.checked);
+    });
+    // Lapisan bahaya iklim: baris centang statis (data-bahaya) di index.html.
+    $$('#daftarBahaya input[data-bahaya]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        pasangLapisBahaya(this.getAttribute('data-bahaya'), this.checked);
+      });
+    });
+    // Slider ketebalan (opasitas) semua lapisan bahaya iklim.
+    var slBahaya = $('#opasitasBahaya');
+    if (slBahaya) slBahaya.addEventListener('input', function () {
+      setOpasitasBahaya(Number(this.value) / 100);
     });
     // Sarana tambang (sump, settling pond, disposal, stockpile, embung, pompa).
     $('#lapisSarana').addEventListener('change', function () {

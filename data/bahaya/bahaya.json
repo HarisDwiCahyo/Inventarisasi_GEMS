@@ -1,0 +1,113 @@
+{
+  "deskripsi": "Indeks bahaya ter-normalisasi (0-1), dipotong ke AOI BIB.",
+  "aoi_bbox": [
+    115.4,
+    -3.87,
+    115.69,
+    -3.4
+  ],
+  "lapisan": [
+    {
+      "key": "banjir",
+      "label": "Banjir",
+      "cmap": "Blues",
+      "file": "data/bahaya/bahaya_banjir.png",
+      "geotiff": "data/bahaya/bahaya_banjir.tif",
+      "bounds": [
+        [
+          -3.87,
+          115.4
+        ],
+        [
+          -3.4,
+          115.69
+        ]
+      ]
+    },
+    {
+      "key": "banjir_bandang",
+      "label": "Banjir bandang",
+      "cmap": "GnBu",
+      "file": "data/bahaya/bahaya_banjir_bandang.png",
+      "geotiff": "data/bahaya/bahaya_banjir_bandang.tif",
+      "bounds": [
+        [
+          -3.87,
+          115.4
+        ],
+        [
+          -3.4,
+          115.69
+        ]
+      ]
+    },
+    {
+      "key": "cuaca_ekstrim",
+      "label": "Cuaca ekstrem",
+      "cmap": "BuPu",
+      "file": "data/bahaya/bahaya_cuaca_ekstrim.png",
+      "geotiff": "data/bahaya/bahaya_cuaca_ekstrim.tif",
+      "bounds": [
+        [
+          -3.87,
+          115.4
+        ],
+        [
+          -3.4,
+          115.69
+        ]
+      ]
+    },
+    {
+      "key": "kebakaran",
+      "label": "Kebakaran hutan/lahan",
+      "cmap": "YlOrRd",
+      "file": "data/bahaya/bahaya_kebakaran.png",
+      "geotiff": "data/bahaya/bahaya_kebakaran.tif",
+      "bounds": [
+        [
+          -3.87,
+          115.4
+        ],
+        [
+          -3.4,
+          115.69
+        ]
+      ]
+    },
+    {
+      "key": "kekeringan",
+      "label": "Kekeringan",
+      "cmap": "YlOrBr",
+      "file": "data/bahaya/bahaya_kekeringan.png",
+      "geotiff": "data/bahaya/bahaya_kekeringan.tif",
+      "bounds": [
+        [
+          -3.87,
+          115.4
+        ],
+        [
+          -3.4,
+          115.69
+        ]
+      ]
+    },
+    {
+      "key": "longsor",
+      "label": "Longsor",
+      "cmap": "copper_r",
+      "file": "data/bahaya/bahaya_longsor.png",
+      "geotiff": "data/bahaya/bahaya_longsor.tif",
+      "bounds": [
+        [
+          -3.87,
+          115.4
+        ],
+        [
+          -3.4,
+          115.69
+        ]
+      ]
+    }
+  ]
+}

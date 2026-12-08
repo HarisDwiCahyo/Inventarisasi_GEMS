@@ -314,6 +314,57 @@
             <label class="lapis-baris"
               ><input type="checkbox" id="lapisJalan" /> Jalan (OSM)</label
             >
+
+            <!-- Lapisan bahaya iklim (indeks ter-normalisasi 0-1), dipotong ke
+                 AOI BIB. Overlay PNG di data/bahaya/, bounds & file ditanam di
+                 app.js (LAPISAN_BAHAYA) — tanpa fetch, jadi muncul walau file://. -->
+            <div class="panel-judul" id="judulBahaya">Bahaya iklim (indeks 0–1)</div>
+            <div id="daftarBahaya" class="daftar-bahaya">
+              <label class="lapis-baris"
+                ><input type="checkbox" data-bahaya="banjir" />
+                <span class="bahaya-swatch" style="background:linear-gradient(90deg,#deebf7 0%,#6baed6 55%,#08306b 100%)"></span>
+                <span>Banjir</span></label
+              >
+              <label class="lapis-baris"
+                ><input type="checkbox" data-bahaya="banjir_bandang" />
+                <span class="bahaya-swatch" style="background:linear-gradient(90deg,#e0f3db 0%,#7bccc4 55%,#0868ac 100%)"></span>
+                <span>Banjir bandang</span></label
+              >
+              <label class="lapis-baris"
+                ><input type="checkbox" data-bahaya="cuaca_ekstrim" />
+                <span class="bahaya-swatch" style="background:linear-gradient(90deg,#e0ecf4 0%,#8c96c6 55%,#6e016b 100%)"></span>
+                <span>Cuaca ekstrem</span></label
+              >
+              <label class="lapis-baris"
+                ><input type="checkbox" data-bahaya="kebakaran" />
+                <span class="bahaya-swatch" style="background:linear-gradient(90deg,#ffeda0 0%,#fd8d3c 55%,#bd0026 100%)"></span>
+                <span>Kebakaran hutan/lahan</span></label
+              >
+              <label class="lapis-baris"
+                ><input type="checkbox" data-bahaya="kekeringan" />
+                <span class="bahaya-swatch" style="background:linear-gradient(90deg,#fee391 0%,#fe9929 55%,#662506 100%)"></span>
+                <span>Kekeringan</span></label
+              >
+              <label class="lapis-baris"
+                ><input type="checkbox" data-bahaya="longsor" />
+                <span class="bahaya-swatch" style="background:linear-gradient(90deg,#f6ddc9 0%,#bb7a44 55%,#1a0f05 100%)"></span>
+                <span>Longsor</span></label
+              >
+              <div class="bahaya-skala">
+                <div class="bahaya-skala-bar"></div>
+                <div class="bahaya-skala-teks"><span>Rendah (0)</span><span>Tinggi (1)</span></div>
+              </div>
+            </div>
+            <div id="opasitasBahayaBaris">
+              <div class="bahaya-opasitas-label">Ketebalan lapisan bahaya</div>
+              <div class="opasitas">
+                <input type="range" id="opasitasBahaya" min="20" max="100" value="75" /><span
+                  id="opasitasBahayaNilai"
+                  >75%</span
+                >
+              </div>
+            </div>
+
             <!-- Masterplan & zona tidak dipakai di GEMS; elemen tetap ada
                  (disembunyikan) supaya skrip tidak error. -->
             <label class="lapis-baris" hidden

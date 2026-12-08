@@ -658,6 +658,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-35); }
   border: var(--bw) solid var(--line);
   border-radius: var(--r);
   background: var(--paper);
+  /* Batasi tinggi supaya daftar panjang (termasuk lapisan bahaya) tidak
+     terpotong di bawah layar; isinya bisa di-scroll di dalam kotak. */
+  max-height: calc(100dvh - var(--bar-h) - var(--s6) - 52px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .kotak-lapis .panel-judul { margin-bottom: var(--s2); }
@@ -1197,3 +1202,34 @@ legend {
 .legenda-bahaya .legenda-baris { display: flex; align-items: center; gap: var(--s2); padding: 1px 0; font-size: var(--t-kecil); }
 .legenda-bahaya .legenda-kotak { width: 15px; height: 10px; border-radius: 2px; flex: none; border: var(--bw) solid var(--line-kuat); }
 .legenda-bahaya .legenda-sumber { margin: var(--s2) 0 0; font-size: var(--t-caps); color: var(--ink-50); line-height: 1.4; }
+
+/* ------------------------------------------------- lapisan bahaya iklim */
+/* Baris bahaya memakai .lapis-baris; swatch = contekan warna ramp indeks. */
+.daftar-bahaya:empty { display: none; }
+.bahaya-swatch {
+  width: 24px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.bahaya-opasitas-label {
+  margin: var(--s2) 0 2px;
+  font-size: var(--t-caps);
+  color: var(--ink-50);
+}
+/* Skala indeks: rendah -> tinggi, di bawah daftar bahaya. */
+.bahaya-skala { margin: 6px 0 2px; }
+.bahaya-skala-bar {
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #9aa7b2 0%, #e6b800 50%, #c62828 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.bahaya-skala-teks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: var(--t-caps);
+  color: var(--ink-50);
+}
