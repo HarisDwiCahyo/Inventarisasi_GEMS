@@ -27,15 +27,15 @@
     { nama: 'Genangan / banjir pit',                kelas: 'akut',   warna: '#00c2ff', ikon: 'GP', par: ['kedalaman_cm', 'luas_terdampak_m2'] },
     { nama: 'Banjir & genangan jalan angkut',       kelas: 'akut',   warna: '#1ea0ff', ikon: 'JA', par: ['kedalaman_cm', 'panjang_terdampak_m'] },
     { nama: 'Longsor lereng / highwall',            kelas: 'akut',   warna: '#ff8a3d', ikon: 'LS', par: ['volume_longsor_m3', 'luas_terdampak_m2', 'panjang_terdampak_m'] },
-    { nama: 'Hujan ekstrem',                        kelas: 'akut',   warna: '#7bdcff', ikon: 'HE', par: ['luas_terdampak_m2'] },
+    { nama: 'Hujan ekstrem',                        kelas: 'akut',   warna: '#7bdcff', ikon: 'HE', par: [] },  /* parameter fisik sulit diukur: blok disembunyikan */
     { nama: 'Gelombang tinggi & badai (pelabuhan)', kelas: 'akut',   warna: '#00e5a0', ikon: 'GT', par: ['tinggi_gelombang_m', 'panjang_terdampak_m'] },
     { nama: 'Rob / pasang tinggi (pelabuhan)',      kelas: 'akut',   warna: '#1ee3cf', ikon: 'RB', par: ['kedalaman_cm', 'luas_terdampak_m2'] },
-    { nama: 'Kebakaran (lahan / stockpile)',        kelas: 'akut',   warna: '#ff4d4d', ikon: 'KB', par: ['luas_terdampak_m2'] },
+    { nama: 'Kebakaran (lahan / stockpile)',        kelas: 'akut',   warna: '#ff4d4d', ikon: 'KB', par: [] },  /* parameter fisik sulit diukur: blok disembunyikan */
 
-    { nama: 'Kekeringan & defisit air',             kelas: 'kronis', warna: '#ffe97a', ikon: 'KK', par: ['luas_terdampak_m2'] },
-    { nama: 'Amblesan / penurunan tanah',           kelas: 'kronis', warna: '#c08bff', ikon: 'AM', par: ['luas_terdampak_m2', 'panjang_terdampak_m'] },
+    { nama: 'Kekeringan & defisit air',             kelas: 'kronis', warna: '#ffe97a', ikon: 'KK', par: [] },  /* parameter fisik sulit diukur: blok disembunyikan */
+    { nama: 'Amblesan / penurunan tanah',           kelas: 'kronis', warna: '#c08bff', ikon: 'AM', par: [] },  /* parameter fisik sulit diukur: blok disembunyikan */
 
-    { nama: 'Lainnya',                              kelas: '',       warna: '#ffd400', ikon: '?',  par: ['kedalaman_cm', 'tinggi_gelombang_m', 'volume_longsor_m3', 'panjang_terdampak_m', 'luas_terdampak_m2'] }
+    { nama: 'Lainnya',                              kelas: '',       warna: '#ffd400', ikon: '?',  par: [] }  /* tanpa parameter fisik: blok disembunyikan */
   ];
 
   var NAMA_KELAS = { akut: 'Bahaya akut', kronis: 'Bahaya kronis' };
@@ -1042,11 +1042,10 @@
   function sesuaikanParameter(kosongkanTersembunyi) {
     var jenis = $('#f_jenis').value;
     var relevan = jenis ? infoJenis(jenis).par : [];
-    var semua = jenis === 'Lainnya';
     var jumlahTampil = 0;
 
     $$('.par').forEach(function (d) {
-      var tampil = !!jenis && (semua || relevan.indexOf(d.dataset.par) !== -1);
+      var tampil = !!jenis && relevan.indexOf(d.dataset.par) !== -1;
       d.classList.toggle('sembunyi', !tampil);
       if (tampil) {
         jumlahTampil++;
