@@ -92,6 +92,7 @@
     lapisZona: null,
     lapisJalan: null,     // lapisan jalan OSM (dimuat saat dinyalakan)
     lapisSarana: null,    // sarana tambang: sump, disposal, dll (data/sarana.geojson)
+    lapisHotspot: null,   // titik hotspot kebakaran Agu-Sep 2026 (data/hotspot.geojson)
     lapisSentinel: null,  // overlay citra Sentinel-2 (di-get dari app Sentinel)
     bahaya: null,         // manifest data/bahaya.json (lapisan bahaya iklim)
     lapisBahaya: {},      // key -> L.imageOverlay bahaya iklim (lazy)
@@ -1637,6 +1638,59 @@
           toast('Sarana tambang dimuat (' + ((gj.features || []).length) + ' objek)', 'ok');
         })
         .catch(function () { cb.disabled = false; cb.checked = false; if (leg) leg.hidden = true; toast('Gagal memuat sarana tambang', 'galat'); });
+    });
+    // Hotspot kebakaran BIB (Agu-Sep 2026), dari 04_Data via Code/hotspot_ke_geojson.py.
+    // Warna per bulan, jari-jari per luas terbakar. Popup tidak dibuka saat
+    // sedang menggambar, supaya klik tetap jadi simpul gambar.
+    $('#lapisHotspot').addEventListener('change', function () {
+      var cb = this;
+      var leg = $('#legendaHotspot');
+      if (leg) leg.hidden = !cb.checked;
+      if (!cb.checked) { if (S.lapisHotspot) S.peta.removeLayer(S.lapisHotspot); return; }
+      if (S.lapisHotspot) { S.lapisHotspot.addTo(S.peta); return; }
+      cb.disabled = true;
+      var h = function (v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      };
+      var fmtM = function (m) { return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : m + ' m'; };
+      fetch('data/hotspot.geojson')
+        .then(function (r) { if (!r.ok) throw new Error('tidak ada'); return r.json(); })
+        .then(function (gj) {
+          S.lapisHotspot = L.geoJSON(gj, {
+            pointToLayer: function (f, ll) {
+              var p = f.properties || {};
+              var sep = String(p.Tanggal || '').slice(5, 7) === '09';
+              var ha = Number(p.Luas_Terbakar_ha) || 0;
+              return L.circleMarker(ll, {
+                radius: 5 + Math.sqrt(ha) * 6, color: '#ffffff', weight: 1.5,
+                fillColor: sep ? '#d50000' : '#ff9800', fillOpacity: 0.9
+              });
+            },
+            onEachFeature: function (f, lyr) {
+              var p = f.properties || {};
+              lyr.bindTooltip('Hotspot ' + h(p.Kode_Hotspot) + ' · ' + h(p.Tanggal_Teks), { direction: 'top' });
+              lyr.on('click', function (e) {
+                if (S.gambar) return;
+                var c = f.geometry.coordinates;
+                var isi = '<strong>Hotspot ' + h(p.Kode_Hotspot) + '</strong> (no. ' + h(p.No) + ')<br>' +
+                  h(p.Tanggal_Teks) + ', ' + h(p.Jam_WITA) + '<br>' +
+                  'Luas terbakar: ' + h(p.Luas_Terbakar_Teks) + '<br>' +
+                  (p.Dalam_Konsesi ? 'Di dalam konsesi' : 'Di luar konsesi') +
+                  ' (' + fmtM(p.Jarak_Batas_m) + ' dari batas)<br>' +
+                  'Jarak ke jalan hauling: ' + fmtM(p.Jarak_Hauling_m) + '<br>' +
+                  '<span style="color:#777">' + c[1].toFixed(5) + ', ' + c[0].toFixed(5) + '</span>' +
+                  (p.Catatan ? '<br><em>' + h(p.Catatan) + '</em>' : '');
+                L.popup().setLatLng(e.latlng).setContent(isi).openOn(S.peta);
+              });
+            }
+          });
+          if (cb.checked) S.lapisHotspot.addTo(S.peta);
+          cb.disabled = false;
+          toast('Hotspot kebakaran dimuat (' + ((gj.features || []).length) + ' titik)', 'ok');
+        })
+        .catch(function () { cb.disabled = false; cb.checked = false; if (leg) leg.hidden = true; toast('Gagal memuat hotspot kebakaran', 'galat'); });
     });
     $('#opasitasCitra').addEventListener('input', function () {
       $('#opasitasNilai').textContent = this.value + '%';

@@ -131,5 +131,6 @@ URL_SENTINEL: "https://harisdwicahyo.github.io/Api_GEMS/map_id.json",
 - `data/kawasan.json` — koreksi lokasi konservasi/pelabuhan di sini kalau sudah
   dapat shapefile/koordinat resmi.
 - `data/sarana.geojson` & `data/jalan.geojson` — dibuat dari shapefile BIB (UTM
-  Zona 50S → WGS84) dan OpenStreetMap (Overpass, clip bbox). Bangun ulang pakai
+  Zona 50S → WGS84) dan OpenStreetMap (Overpass, clip bbox). Jalan: jalankan
+  `PROJECT GEMS/Code/unduh_jalan_osm.py` (bbox 3 zona + buffer 0,1°). Bangun ulang pakai
   env Python proyek bila datanya berubah.
