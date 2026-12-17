@@ -92,6 +92,7 @@
     lapisZona: null,
     lapisJalan: null,     // jalan hauling BIB (dimuat saat dinyalakan)
     lapisSarana: null,    // sarana tambang: sump, disposal, dll (data/sarana.geojson)
+    lapisReklamasi: null, // poligon reklamasi kumulatif Jamrek Q4 Okt 2026 (data/reklamasi.geojson)
     lapisHotspot: null,   // titik hotspot kebakaran Agu-Sep 2026 (data/hotspot.geojson)
     lapisSentinel: null,  // overlay citra Sentinel-2 (di-get dari app Sentinel)
     bahaya: null,         // manifest data/bahaya.json (lapisan bahaya iklim)
@@ -1697,6 +1698,62 @@
           toast('Hotspot kebakaran dimuat (' + ((gj.features || []).length) + ' titik)', 'ok');
         })
         .catch(function () { cb.disabled = false; cb.checked = false; if (leg) leg.hidden = true; toast('Gagal memuat hotspot kebakaran', 'galat'); });
+    });
+    // Area reklamasi BIB (Kumulatif Jamrek Q4 Oktober 2026 R2, 162 poligon).
+    // Hijau makin tua = reklamasi makin lama. Klik untuk rincian tanaman.
+    $('#lapisReklamasi').addEventListener('change', function () {
+      var cb = this;
+      if (!cb.checked) { if (S.lapisReklamasi) S.peta.removeLayer(S.lapisReklamasi); return; }
+      if (S.lapisReklamasi) { S.lapisReklamasi.addTo(S.peta); return; }
+      cb.disabled = true;
+      var h = function (v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      };
+      var warnaTahun = function (t) {
+        if (!t) return '#9e9e9e';
+        if (t <= 2015) return '#1b5e20';
+        if (t <= 2020) return '#2e7d32';
+        if (t <= 2023) return '#66bb6a';
+        return '#c0ca33';
+      };
+      var angka = function (v, d) { return Number(v).toLocaleString('id-ID', { maximumFractionDigits: d }); };
+      fetch('data/reklamasi.geojson')
+        .then(function (r) { if (!r.ok) throw new Error('tidak ada'); return r.json(); })
+        .then(function (gj) {
+          var total = 0;
+          S.lapisReklamasi = L.geoJSON(gj, {
+            style: function (f) {
+              var w = warnaTahun((f.properties || {}).tahun);
+              return { color: w, weight: 1.5, opacity: 1, fillColor: w, fillOpacity: 0.35 };
+            },
+            onEachFeature: function (f, lyr) {
+              var p = f.properties || {};
+              total += Number(p.luas_ha) || 0;
+              lyr.bindTooltip('Reklamasi ' + h(p.tahun || '?') + ' · ' + angka(p.luas_ha, 2) + ' ha', { sticky: true });
+              lyr.on('click', function (e) {
+                if (S.gambar) return;
+                var baris = function (k, v) { return v == null || v === '' ? '' : '<br>' + k + ': ' + h(v); };
+                var isi = '<strong>' + h(p.lokasi || 'Area reklamasi') + '</strong>' +
+                  baris('Tahun', p.tahun) +
+                  baris('Luas', angka(p.luas_ha, 2) + ' ha') +
+                  baris('Tanaman pionir', p.pionir) +
+                  baris('Cover crop', p.cover_crop) +
+                  baris('Keberhasilan', p.keberhasilan_pct != null ? angka(p.keberhasilan_pct, 1) + '%' : null) +
+                  baris('Jarak tanam', p.jarak_tanam) +
+                  baris('Jumlah tanaman', p.jumlah_tanaman != null ? angka(p.jumlah_tanaman, 0) : null) +
+                  baris('Waktu tanam', p.waktu_tanam) +
+                  baris('Sisipan', p.sisipan);
+                L.popup({ maxWidth: 320 }).setLatLng(e.latlng).setContent(isi).openOn(S.peta);
+              });
+            }
+          });
+          if (cb.checked) S.lapisReklamasi.addTo(S.peta);
+          cb.disabled = false;
+          toast('Area reklamasi dimuat (' + ((gj.features || []).length) + ' poligon, ' + angka(total, 0) + ' ha)', 'ok');
+        })
+        .catch(function () { cb.disabled = false; cb.checked = false; toast('Gagal memuat area reklamasi', 'galat'); });
     });
     $('#opasitasCitra').addEventListener('input', function () {
       $('#opasitasNilai').textContent = this.value + '%';

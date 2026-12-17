@@ -41,6 +41,7 @@ data/kawasan.json       3 zona: pit (batas asli), konservasi, pelabuhan
 data/sarana.geojson     sarana tambang: sump, settling pond, disposal, dll
 data/hauling.geojson    jalan hauling BIB per phase (dari 04_Data/jalan_hauling.shp)
 data/hotspot.geojson    titik hotspot kebakaran Agu–Sep 2026
+data/reklamasi.geojson  poligon reklamasi kumulatif (Jamrek Q4 Okt 2026 R2, 162 poligon)
 data/bahaya/            6 lapisan bahaya iklim (indeks 0-1) dipotong ke AOI BIB
                           bahaya_<jenis>.png  overlay berwarna (dipakai app)
                           bahaya_<jenis>.tif  GeoTIFF EPSG:4326 nilai asli (QGIS)
@@ -73,7 +74,7 @@ Urutan tumpukan: **basemap → citra Sentinel-2 → data vektor**.
   (bukan basemap). Komposit terbaru (awan <30%), hanya menutup area konsesi,
   di-"get" dari app `Api_GEMS` (lihat `URL_SENTINEL` di `config.js`).
 - **Batas pit / konsesi**, **Sarana tambang** (sump, settling pond, disposal,
-  stockpile, embung, pompa — berwarna per jenis), **Jalan hauling**, **Titik Hotspot** — masing-masing
+  stockpile, embung, pompa — berwarna per jenis), **Jalan hauling**, **Titik Hotspot**, **Area reklamasi** — masing-masing
   centang sendiri. Sarana & jalan dimuat saat dinyalakan agar app ringan.
 - **Bahaya iklim (indeks 0–1)** — 6 lapisan raster bahaya (banjir, banjir
   bandang, cuaca ekstrem, kebakaran hutan/lahan, kekeringan, longsor),
@@ -136,3 +137,6 @@ URL_SENTINEL: "https://harisdwicahyo.github.io/Api_GEMS/map_id.json",
   2B, 4, 5, 7 + 3 penghubung; kolom `nama`, `panjang_km`).
 - `data/hotspot.geojson` — salinan `04_Data/Hotspot_Kebakaran_BIB_Agu-Sep2026.geojson`
   (dibuat `Code/hotspot_ke_geojson.py`).
+- `data/reklamasi.geojson` — dari `04_Data/Reklamasi/Kumulatif_Jamrek_Q4_Oktober_2026_R2.shp`
+  (geometri diperbaiki + disederhanakan 1 m; `keberhasilan_pct` 0 dianggap tidak dicatat;
+  `jumlah_tanaman` dibersihkan dari titik ribuan; 2 poligon bertahun 0 diisi 2026 dari nama lokasi).
