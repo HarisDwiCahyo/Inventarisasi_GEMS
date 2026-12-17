@@ -39,7 +39,8 @@ assets/config.js        URL Apps Script (isi setelah deploy)  <- yang perlu diis
 assets/style.css        tampilan
 data/kawasan.json       3 zona: pit (batas asli), konservasi, pelabuhan
 data/sarana.geojson     sarana tambang: sump, settling pond, disposal, dll
-data/jalan.geojson      jaringan jalan OSM (clip bbox 3 zona)
+data/hauling.geojson    jalan hauling BIB per phase (dari 04_Data/jalan_hauling.shp)
+data/hotspot.geojson    titik hotspot kebakaran Agu–Sep 2026
 data/bahaya/            6 lapisan bahaya iklim (indeks 0-1) dipotong ke AOI BIB
                           bahaya_<jenis>.png  overlay berwarna (dipakai app)
                           bahaya_<jenis>.tif  GeoTIFF EPSG:4326 nilai asli (QGIS)
@@ -72,7 +73,7 @@ Urutan tumpukan: **basemap → citra Sentinel-2 → data vektor**.
   (bukan basemap). Komposit terbaru (awan <30%), hanya menutup area konsesi,
   di-"get" dari app `Api_GEMS` (lihat `URL_SENTINEL` di `config.js`).
 - **Batas pit / konsesi**, **Sarana tambang** (sump, settling pond, disposal,
-  stockpile, embung, pompa — berwarna per jenis), **Jalan (OSM)** — masing-masing
+  stockpile, embung, pompa — berwarna per jenis), **Jalan hauling**, **Titik Hotspot** — masing-masing
   centang sendiri. Sarana & jalan dimuat saat dinyalakan agar app ringan.
 - **Bahaya iklim (indeks 0–1)** — 6 lapisan raster bahaya (banjir, banjir
   bandang, cuaca ekstrem, kebakaran hutan/lahan, kekeringan, longsor),
@@ -130,7 +131,8 @@ URL_SENTINEL: "https://harisdwicahyo.github.io/Api_GEMS/map_id.json",
 
 - `data/kawasan.json` — koreksi lokasi konservasi/pelabuhan di sini kalau sudah
   dapat shapefile/koordinat resmi.
-- `data/sarana.geojson` & `data/jalan.geojson` — dibuat dari shapefile BIB (UTM
-  Zona 50S → WGS84) dan OpenStreetMap (Overpass, clip bbox). Jalan: jalankan
-  `PROJECT GEMS/Code/unduh_jalan_osm.py` (bbox 3 zona + buffer 0,1°). Bangun ulang pakai
-  env Python proyek bila datanya berubah.
+- `data/sarana.geojson` — dibuat dari shapefile BIB (UTM Zona 50S → WGS84).
+- `data/hauling.geojson` — dari `04_Data/jalan_hauling.shp` (9 ruas: Phase 1, 2A,
+  2B, 4, 5, 7 + 3 penghubung; kolom `nama`, `panjang_km`).
+- `data/hotspot.geojson` — salinan `04_Data/Hotspot_Kebakaran_BIB_Agu-Sep2026.geojson`
+  (dibuat `Code/hotspot_ke_geojson.py`).

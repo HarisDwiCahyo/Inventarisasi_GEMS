@@ -90,7 +90,7 @@
     lapisBatas: null,
     lapisCitra: null,
     lapisZona: null,
-    lapisJalan: null,     // lapisan jalan OSM (dimuat saat dinyalakan)
+    lapisJalan: null,     // jalan hauling BIB (dimuat saat dinyalakan)
     lapisSarana: null,    // sarana tambang: sump, disposal, dll (data/sarana.geojson)
     lapisHotspot: null,   // titik hotspot kebakaran Agu-Sep 2026 (data/hotspot.geojson)
     lapisSentinel: null,  // overlay citra Sentinel-2 (di-get dari app Sentinel)
@@ -1569,25 +1569,31 @@
       if (!S.lapisZona) return;
       this.checked ? S.lapisZona.addTo(S.peta) : S.peta.removeLayer(S.lapisZona);
     });
-    // Lapisan jalan OSM (data/jalan.geojson) dimuat saat pertama dinyalakan,
-    // supaya app tetap ringan saat dibuka. Dipakai sebagai orientasi.
+    // Jalan hauling BIB (data/hauling.geojson, dari 04_Data/jalan_hauling.shp):
+    // garis oranye tebal ber-casing gelap, tooltip nama phase + panjang.
     $('#lapisJalan').addEventListener('change', function () {
       var cb = this;
       if (!cb.checked) { if (S.lapisJalan) S.peta.removeLayer(S.lapisJalan); return; }
       if (S.lapisJalan) { S.lapisJalan.addTo(S.peta); return; }
       cb.disabled = true;
-      fetch('data/jalan.geojson')
+      fetch('data/hauling.geojson')
         .then(function (r) { if (!r.ok) throw new Error('tidak ada'); return r.json(); })
         .then(function (gj) {
-          S.lapisJalan = L.geoJSON(gj, {
-            pane: 'citra',
-            style: { color: '#ffd400', weight: 1, opacity: 0.95 }
+          var casing = L.geoJSON(gj, { interactive: false, style: { color: '#0b1b2b', weight: 7, opacity: 0.6, lineCap: 'round' } });
+          var garis = L.geoJSON(gj, {
+            style: { color: '#ff8f00', weight: 4, opacity: 1, lineCap: 'round', lineJoin: 'round' },
+            onEachFeature: function (f, lyr) {
+              var p = f.properties || {};
+              lyr.bindTooltip((p.nama || 'Jalan hauling') +
+                (p.panjang_km ? ' · ' + String(p.panjang_km).replace('.', ',') + ' km' : ''), { sticky: true });
+            }
           });
+          S.lapisJalan = L.layerGroup([casing, garis]);
           if (cb.checked) S.lapisJalan.addTo(S.peta);
           cb.disabled = false;
-          toast('Jalan OSM dimuat (' + ((gj.features || []).length) + ' ruas)', 'ok');
+          toast('Jalan hauling dimuat (' + ((gj.features || []).length) + ' ruas)', 'ok');
         })
-        .catch(function () { cb.disabled = false; cb.checked = false; toast('Gagal memuat data jalan OSM', 'galat'); });
+        .catch(function () { cb.disabled = false; cb.checked = false; toast('Gagal memuat jalan hauling', 'galat'); });
     });
     // Citra Sentinel-2 diperlakukan sebagai lapisan data: bisa di-hide/tampil.
     // Kalau map_id.json masih dalam proses fetch, biarkan centang tetap menyala;
